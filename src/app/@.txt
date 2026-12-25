@@ -1,3 +1,0 @@
-@"
-SARVAM_API_KEY=sk_cpjwnf91_C397IAeDvtCaQojT92Z7HuLA
-"@ | Set-Content -Path .env.local -Encoding UTF8
