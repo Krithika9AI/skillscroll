@@ -9,8 +9,17 @@ export default function Home() {
 
   const generateCard = async () => {
     setLoading(true);
-    const fakeCard = `**${skill} Tip**\n\nPractice a little every day. Consistency beats intensity when learning new skills.`;
-    setCards((prev) => [fakeCard, ...prev]);
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ skill }),
+      });
+      const data = await res.json();
+      setCards((prev) => [data.content, ...prev]);
+    } catch (err) {
+      alert("Failed to generate card");
+    }
     setLoading(false);
   };
 
@@ -47,7 +56,7 @@ export default function Home() {
           {cards.map((card, i) => (
             <div
               key={i}
-              className="bg-zinc-900/80 border border-zinc-800 rounded-3xl p-6 backdrop-blur"
+              className="bg-zinc-900/80 border border-zinc-800 rounded-3xl p-6"
             >
               <p className="whitespace-pre-line leading-relaxed">{card}</p>
             </div>
