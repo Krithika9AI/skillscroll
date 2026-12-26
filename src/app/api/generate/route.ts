@@ -15,7 +15,7 @@ export async function POST(req: Request) {
         messages: [
           {
             role: "user",
-            content: "Create a short, useful learning card for someone learning " + skill + ". Keep it under 70 words. Make it practical and clear.",
+            content: "Create a short, useful learning card for someone learning " + skill + ". Keep it under 70 words. Make it practical and clear. Start with a short catchy title.",
           },
         ],
         max_tokens: 150,
@@ -23,13 +23,22 @@ export async function POST(req: Request) {
     });
 
     const data = await response.json();
-    console.log("Sarvam response:", JSON.stringify(data, null, 2));
+    const content = data.choices?.[0]?.message?.content || "Could not generate a learning card right now.";
 
-    const content = data.choices?.[0]?.message?.content || "Could not generate card.";
-
-    return NextResponse.json({ content, debug: data });
+    return NextResponse.json({
+      cards: [
+        {
+          title: skill + " Tip",
+          body: content,
+          example: "",
+        },
+      ],
+    });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ content: "Error: " + String(error) }, { status: 500 });
+    return NextResponse.json(
+      { cards: [], error: "Failed to generate card" },
+      { status: 500 }
+    );
   }
 }
