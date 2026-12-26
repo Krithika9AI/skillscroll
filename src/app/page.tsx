@@ -262,6 +262,30 @@ function LessonCard({
 }) {
   const notebook = theme === "notebook";
   const [showWhy, setShowWhy] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+
+  async function playAudio() {
+    setAudioLoading(true);
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: [card.title, card.body, card.example].filter(Boolean).join(". "),
+          language: "English",
+        }),
+      });
+      const data = await res.json();
+      if (data.audio) {
+        const audio = new Audio("data:audio/wav;base64," + data.audio);
+        audio.play();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+    setAudioLoading(false);
+  }
+
   return (
     <article
       className={`flex snap-start flex-col ${
@@ -288,21 +312,29 @@ function LessonCard({
             {card.example}
           </p>
         )}
-        {card.why && (
-          <div aria-live="polite">
-            {showWhy ? (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={playAudio}
+            disabled={audioLoading}
+            className="h-11 rounded-full bg-[var(--button)] px-5 text-[17px] font-bold text-[var(--button-ink)] disabled:opacity-50"
+          >
+            {audioLoading ? "Loading..." : "Listen"}
+          </button>
+          {card.why && (
+            showWhy ? (
               <CardText text={card.why} handwriting={notebook} />
             ) : (
               <button
                 type="button"
                 onClick={() => setShowWhy(true)}
-                className="h-11 rounded-full bg-[var(--button)] px-5 text-[17px] font-bold text-[var(--button-ink)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]"
+                className="h-11 rounded-full bg-[var(--button)] px-5 text-[17px] font-bold text-[var(--button-ink)]"
               >
                 Tell me why
               </button>
-            )}
-          </div>
-        )}
+            )
+          )}
+        </div>
       </div>
     </article>
   );
