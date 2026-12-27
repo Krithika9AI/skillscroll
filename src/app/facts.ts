@@ -1,5 +1,5 @@
 // Cards for "Surprise me", "Wow facts" and "How to".
-// These are written and checked by people, never made up by AI.
+// These come from this saved list, so the app never makes up a fact on the spot.
 // Sarvam only retells them in another language or for another age.
 //
 // checked: where the fact was confirmed. If it is missing, check it yourself first.

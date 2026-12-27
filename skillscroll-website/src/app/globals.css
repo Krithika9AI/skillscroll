@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(8px) rotate(1deg);
+  }
+}
+
+.drift {
+  animation: drift 6s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none;
+  }
+}

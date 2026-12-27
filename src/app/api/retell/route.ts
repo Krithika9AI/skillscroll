@@ -1,21 +1,13 @@
-// Asks Sarvam to retell cards in another language or for another age.
-// It never invents facts. If an answer looks wrong, the original card is sent back.
+// Sarvam 105B retells cards in another language or for another age.
+// If its answer changes a number or uses the wrong script, Mayura translates that card instead.
+// If that also looks wrong, the original English card is sent back.
+
+import { findLanguage, type Language } from "../../languages";
+import { hasKey, readJson, sarvam } from "../sarvam";
 
 export const maxDuration = 60;
 
-const SARVAM_URL = "https://api.sarvam.ai/v1/chat/completions";
-
-// If your key has a different name in .env.local, change it here.
-const API_KEY = process.env.SARVAM_API_KEY;
-
 type Card = { title: string; body: string; example: string; why: string };
-
-const LANGUAGES: Record<string, string> = {
-  English: "simple English",
-  Tamil: "simple, everyday spoken-style Tamil, in Tamil script",
-  Hindi: "simple, everyday Hindi, in Devanagari script",
-  Tanglish: "Tanglish: casual Tamil written in English letters, mixed with common English words",
-};
 
 const LEVELS: Record<string, string> = {
   kid: "a curious 8 year old. Use very short sentences and easy words, with a playful tone",
@@ -27,8 +19,7 @@ const FIELDS = ["title", "body", "example", "why"] as const;
 
 function cleanCard(value: unknown): Card {
   const card = (value ?? {}) as Record<string, unknown>;
-  const text = (name: string) =>
-    typeof card[name] === "string" ? (card[name] as string).slice(0, 700) : "";
+  const text = (name: string) => (typeof card[name] === "string" ? (card[name] as string).slice(0, 700) : "");
   return { title: text("title"), body: text("body"), example: text("example"), why: text("why") };
 }
 
@@ -36,25 +27,25 @@ function cleanCard(value: unknown): Card {
 function numbersIn(card: Card) {
   const text = FIELDS.map((name) => card[name])
     .join(" ")
-    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
-    .replace(/[௦-௯]/g, (d) => String(d.charCodeAt(0) - 0x0be6))
+    // Indian digits all sit in the same place inside their script's block.
+    .replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g, (digit) => String((digit.charCodeAt(0) & 0x7f) - 0x66))
     .replace(/(\d),(?=\d)/g, "$1");
   return new Set(text.match(/\d+/g) ?? []);
 }
 
-function isSafe(original: Card, retold: Card) {
+function isSafe(original: Card, retold: Card, language: Language) {
   const sameParts = FIELDS.every((name) => Boolean(original[name]) === Boolean(retold[name]));
   const before = numbersIn(original);
   const after = numbersIn(retold);
-  return sameParts && before.size === after.size && [...before].every((n) => after.has(n));
+  const sameNumbers = before.size === after.size && [...before].every((n) => after.has(n));
+  const rightScript = !language.script || language.script.test(retold.body);
+  return sameParts && sameNumbers && rightScript;
 }
 
-async function retell(cards: Card[], language: string, level: string): Promise<(Card | null)[]> {
-  const response = await fetch(SARVAM_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "api-subscription-key": API_KEY ?? "" },
-    signal: AbortSignal.timeout(45000),
-    body: JSON.stringify({
+async function retell(cards: Card[], language: Language, level: string): Promise<(Card | null)[]> {
+  const data = await sarvam(
+    "/v1/chat/completions",
+    {
       model: "sarvam-105b",
       reasoning_effort: null,
       temperature: 0.3,
@@ -64,7 +55,7 @@ async function retell(cards: Card[], language: string, level: string): Promise<(
         {
           role: "system",
           content: [
-            `You retell learning cards in ${LANGUAGES[language]}.`,
+            `You retell learning cards in ${language.prompt}.`,
             `The reader is ${LEVELS[level]}.`,
             "Keep every fact exactly the same. Do not add new facts.",
             "Write every number with the same digits (0-9) as the original, and add no new numbers.",
@@ -76,35 +67,50 @@ async function retell(cards: Card[], language: string, level: string): Promise<(
         },
         { role: "user", content: JSON.stringify({ cards }) },
       ],
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`Sarvam answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
-  }
-  const data = await response.json();
-  const text: string = data?.choices?.[0]?.message?.content ?? "";
-  const parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-  const list: unknown[] = Array.isArray(parsed?.cards) ? parsed.cards : [];
-  if (list.length !== cards.length) throw new Error("Sarvam sent the wrong number of cards");
+    },
+    38,
+  );
+  const list = readJson(data)?.cards;
+  if (!Array.isArray(list) || list.length !== cards.length) throw new Error("Wrong number of cards");
   return cards.map((original, i) => {
     const retold = cleanCard(list[i]);
-    return isSafe(original, retold) ? retold : null;
+    return isSafe(original, retold, language) ? retold : null;
   });
+}
+
+async function mayura(card: Card, language: Language): Promise<Card | null> {
+  if (language.id === "English") return null;
+  const translate = async (text: string) => {
+    if (!text) return "";
+    const data = await sarvam(
+      "/translate",
+      {
+        input: text,
+        source_language_code: "en-IN",
+        target_language_code: language.code,
+        model: "mayura:v1",
+        mode: language.id === "Tanglish" ? "code-mixed" : "modern-colloquial",
+        numerals_format: "international",
+        ...(language.id === "Tanglish" ? { output_script: "roman" } : {}),
+      },
+      10,
+    );
+    return String(data?.translated_text ?? "");
+  };
+  const [title, body, example, why] = await Promise.all(FIELDS.map((name) => translate(card[name])));
+  const translated = { title, body, example, why };
+  return isSafe(card, translated, language) ? translated : null;
 }
 
 export async function POST(request: Request) {
   const input = await request.json().catch(() => null);
-  const language = String(input?.language ?? "");
+  const language = findLanguage(input?.language);
   const level = String(input?.level ?? "");
-  if (
-    !Array.isArray(input?.cards) ||
-    !Object.hasOwn(LANGUAGES, language) ||
-    !Object.hasOwn(LEVELS, level)
-  ) {
+  if (!Array.isArray(input?.cards) || !language || !Object.hasOwn(LEVELS, level)) {
     return Response.json({ error: "Please send cards, a language and a level." }, { status: 400 });
   }
-  if (!API_KEY) {
-    console.error("SARVAM_API_KEY is missing from .env.local");
+  if (!hasKey()) {
+    console.error("SARVAM_API_KEY is missing");
     return Response.json({ error: "The Sarvam key is missing." }, { status: 500 });
   }
 
@@ -112,17 +118,28 @@ export async function POST(request: Request) {
   const groups: Card[][] = [];
   for (let i = 0; i < cards.length; i += 3) groups.push(cards.slice(i, i + 3));
 
+  const retold = (
+    await Promise.all(
+      groups.map((group) =>
+        retell(group, language, level).catch((problem) => {
+          console.error(problem);
+          return group.map(() => null);
+        }),
+      ),
+    )
+  ).flat();
+
   const results = await Promise.all(
-    groups.map((group) =>
-      retell(group, language, level).catch((problem) => {
+    cards.map(async (original, i) => {
+      const card = retold[i];
+      if (card) return { ...card, language: language.id, by: "Sarvam 105B" };
+      const translated = await mayura(original, language).catch((problem) => {
         console.error(problem);
-        return group.map(() => null);
-      }),
-    ),
+        return null;
+      });
+      if (translated) return { ...translated, language: language.id, by: "Mayura" };
+      return { ...original, language: "English", by: "" };
+    }),
   );
-  const retold = results.flat();
-  return Response.json({
-    cards: cards.map((original, i) => retold[i] ?? original),
-    unchanged: retold.filter((card) => card === null).length,
-  });
+  return Response.json({ cards: results, unchanged: results.filter((card) => !card.by).length });
 }
