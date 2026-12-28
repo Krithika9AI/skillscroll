@@ -9,12 +9,20 @@ export type FunCard = {
   body: string;
   example: string;
   why?: string;
+  question?: string;
+  right?: string;
+  wrong1?: string;
+  wrong2?: string;
   checked?: string;
 };
 
 export const FACTS: FunCard[] = [
   {
     title: "On Venus, one spin takes longer than a year",
+    question: "What takes Venus longer?",
+    right: "Spinning around once",
+    wrong1: "Going around the Sun once",
+    wrong2: "Both take the same time",
     body: "Venus needs about 243 Earth days to spin around once. It needs only about 225 Earth days to go around the Sun.",
     example: "",
     why: "Venus spins very slowly, and it spins backwards compared to Earth. It is also closer to the Sun than we are, so its trip around the Sun is short.",
@@ -22,6 +30,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "The hottest planet is not the closest to the Sun",
+    question: "Which planet is the hottest?",
+    right: "Venus",
+    wrong1: "Mercury",
+    wrong2: "Mars",
     body: "Mercury is closest to the Sun, but Venus is the hottest planet. It is hot enough there to melt lead.",
     example: "",
     why: "Venus has a very thick layer of air that traps heat, like a blanket that never comes off.",
@@ -29,6 +41,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Saturn is lighter than water for its size",
+    question: "Why is Saturn so light for its size?",
+    right: "It is mostly light gases",
+    wrong1: "It is hollow inside",
+    wrong2: "It is made of ice",
     body: "Saturn is the only planet in our solar system that is less dense than water. In a giant bathtub, the idea goes, it would float.",
     example: "",
     why: "Saturn is made mostly of hydrogen and helium, which are very light gases.",
@@ -36,6 +52,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Over 1,300 Earths could fit inside Jupiter",
+    question: "What could fit inside Jupiter?",
+    right: "More than 1,300 Earths",
+    wrong1: "About 11 Earths",
+    wrong2: "Only 1 Earth",
     body: "Jupiter is the biggest planet in our solar system. By volume, it has room for more than 1,300 Earths.",
     example: "",
     why: "Jupiter is about 11 times as wide as Earth. Volume grows in three directions, so 11 times wider means over a thousand times more room.",
@@ -43,6 +63,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "India was first to land near the Moon's south pole",
+    question: "Where did Chandrayaan-3 land?",
+    right: "Near the Moon's south pole",
+    wrong1: "Near the Moon's equator",
+    wrong2: "On the Moon's far side",
     body: "Chandrayaan-3 landed there on 23 August 2023. India became the 4th country to land softly on the Moon.",
     example: "",
     why: "Scientists care about this area because deep, dark craters there can hold ice. Ice could one day give water to astronauts.",
@@ -50,6 +74,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Footprints on the Moon don't blow away",
+    question: "Why don't footprints on the Moon blow away?",
+    right: "The Moon has no wind",
+    wrong1: "The Moon dust is wet",
+    wrong2: "Astronauts covered them",
     body: "The footprints left by the Apollo astronauts can stay for a very, very long time.",
     example: "",
     why: "The Moon has no wind and no rain to wipe them out. Only tiny space rocks and dust slowly wear them down.",
@@ -57,6 +85,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Lightning is hotter than the Sun's surface",
+    question: "What can heat air to about 5 times the temperature of the Sun's surface?",
+    right: "Lightning",
+    wrong1: "A volcano",
+    wrong2: "A desert wind",
     body: "Lightning can heat the air around it to about 5 times the temperature of the Sun's surface.",
     example: "",
     why: "A huge amount of electricity squeezes through a thin path of air in a tiny moment. The air heats up and expands so fast that we hear it as thunder.",
@@ -64,6 +96,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "An octopus has three hearts",
+    question: "How many hearts does an octopus have?",
+    right: "Three",
+    wrong1: "One",
+    wrong2: "Two",
     body: "One heart sends blood around the body. The other two push blood through the gills. The blood is blue!",
     example: "",
     why: "Octopus blood carries oxygen using copper, which makes it look blue. Our blood uses iron, which makes it red.",
@@ -71,6 +107,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Sharks are older than trees",
+    question: "Which came first?",
+    right: "Sharks",
+    wrong1: "Trees",
+    wrong2: "They came together",
     body: "The shark family goes back more than 400 million years. The first trees came about 385 million years ago.",
     example: "",
     why: "Life was busy in the sea long before tall plants grew on land. Those first sharks looked different from the sharks we know today.",
@@ -78,6 +118,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Butterflies taste with their feet",
+    question: "What does a butterfly taste with when it lands on a leaf?",
+    right: "Its feet",
+    wrong1: "Its wings",
+    wrong2: "Its eyes",
     body: "When a butterfly lands on a leaf, its feet can tell what the plant tastes like.",
     example: "",
     why: "It helps a mother butterfly find the right plant for her eggs, so the baby caterpillars have food they can eat.",
@@ -85,6 +129,10 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Babies have more bones than adults",
+    question: "Why do adults have fewer bones than babies?",
+    right: "Small bones join together",
+    wrong1: "Some bones fall out",
+    wrong2: "Some bones melt away",
     body: "A baby is born with around 300 bones. Most adults have 206.",
     example: "",
     why: "The bones don't disappear. Many small ones slowly join together to make bigger bones as we grow.",
@@ -92,24 +140,40 @@ export const FACTS: FunCard[] = [
   },
   {
     title: "Sunlight is about 8 minutes old",
+    question: "How long does sunlight take to reach us?",
+    right: "About 8 minutes",
+    wrong1: "About 8 seconds",
+    wrong2: "About 8 hours",
     body: "The light touching your face left the Sun about 8 minutes ago.",
     example: "",
     why: "The Sun is about 150 million kilometres away. Even light, the fastest thing we know, needs time to travel that far.",
   },
   {
     title: "A banana is a berry, but a strawberry isn't",
+    question: "Which one is a true berry?",
+    right: "Banana",
+    wrong1: "Strawberry",
+    wrong2: "Neither of them",
     body: "To a plant scientist, a banana counts as a berry. A strawberry does not!",
     example: "",
     why: "A true berry grows from one flower with one ovary, and its seeds sit inside. A strawberry grows from many tiny parts, and it wears them on the outside.",
   },
   {
     title: "Space is silent",
+    question: "Why can't you hear sounds in space?",
+    right: "There is almost no air to carry them",
+    wrong1: "It is too cold",
+    wrong2: "It is too dark",
     body: "If something exploded in space, you would see it but you wouldn't hear it.",
     example: "",
     why: "Sound needs something to travel through, like air or water. Space is almost completely empty.",
   },
   {
     title: "Ice floats because water grows when it freezes",
+    question: "What happens to water when it freezes?",
+    right: "It takes up more room",
+    wrong1: "It shrinks",
+    wrong2: "It gets heavier",
     body: "Most things shrink when they get cold. Water does the opposite when it turns into ice.",
     example: "",
     why: "In ice, water's tiny parts lock into a pattern with gaps in it. The same water takes up more room, so ice is lighter for its size and floats.",
@@ -119,26 +183,46 @@ export const FACTS: FunCard[] = [
 export const HOW_TOS: FunCard[] = [
   {
     title: "Unstick a zip with a pencil",
+    question: "What can you rub on a stuck zip?",
+    right: "A pencil tip",
+    wrong1: "Wet soap powder",
+    wrong2: "A dry leaf",
     body: "1. Rub the pencil tip on the teeth, on both sides.\n2. Move the zip up and down gently.\n3. Still stuck? Rub a little more and try again.",
     example: "",
   },
   {
     title: "Know how many days a month has, using your fist",
+    question: "In the fist trick, what does a knuckle mean?",
+    right: "A month with 31 days",
+    wrong1: "A month with 30 days",
+    wrong2: "A short month",
     body: "1. Make a fist and look at your knuckles.\n2. Say January on the first knuckle, February in the gap, March on the next knuckle.\n3. After July on the last knuckle, start again on the first knuckle with August.",
     example: "Knuckle = 31 days. Gap = 30 days, or fewer for February.",
   },
   {
     title: "Do the 9 times table on your fingers",
+    question: "For 9 x 4, which finger do you fold down?",
+    right: "Finger number 4",
+    wrong1: "Finger number 9",
+    wrong2: "The last finger",
     body: "1. Hold up all 10 fingers.\n2. For 9 x 4, fold down finger number 4 from the left.\n3. Count the fingers before it, then the fingers after it.",
     example: "3 fingers and 6 fingers, so 9 x 4 = 36",
   },
   {
     title: "Multiply by 11 in your head",
+    question: "What goes in the middle of 23 x 11?",
+    right: "2 + 3, which is 5",
+    wrong1: "2 x 3, which is 6",
+    wrong2: "Always a 1",
     body: "1. Take a number like 23.\n2. Add its two digits: 2 + 3 = 5.\n3. Put the 5 in the middle.",
     example: "23 x 11 = 253. If the sum is 10 or more, carry the 1 to the left.",
   },
   {
     title: "Find east and west with a stick",
+    question: "What does the first shadow mark show?",
+    right: "Roughly west",
+    wrong1: "Roughly east",
+    wrong2: "Roughly north",
     body: "1. On a sunny day, stand a stick in the ground and mark the tip of its shadow.\n2. Wait 20 minutes and mark the tip again.\n3. Draw a line from the first mark to the second.",
     example: "The first mark is roughly west. The second is roughly east.",
   },
@@ -149,6 +233,10 @@ export const HOW_TOS: FunCard[] = [
   },
   {
     title: "Study so it stays in your head",
+    question: "What do you do right after reading a page?",
+    right: "Close the book and remember",
+    wrong1: "Read the next page",
+    wrong2: "Copy the page out",
     body: "1. Read one page, then close the book.\n2. Say or write everything you remember.\n3. Open the book and check only what you missed.\n4. Try again tomorrow.",
     example: "",
   },
@@ -159,6 +247,10 @@ export const HOW_TOS: FunCard[] = [
   },
   {
     title: "Dry wet shoes with newspaper",
+    question: "What do you put inside wet shoes?",
+    right: "Crumpled newspaper",
+    wrong1: "Dry rice husk",
+    wrong2: "A plastic bag",
     body: "1. Take out the insoles.\n2. Fill the shoes with crumpled newspaper.\n3. Change the paper when it feels wet.\n4. Leave them in a place with moving air.",
     example: "",
   },
@@ -174,6 +266,10 @@ export const HOW_TOS: FunCard[] = [
   },
   {
     title: "Get more juice from a lemon",
+    question: "What do you do before cutting the lemon?",
+    right: "Roll it on the table",
+    wrong1: "Freeze it hard",
+    wrong2: "Peel it",
     body: "1. Leave the lemon out of the fridge for a while.\n2. Press it with your palm and roll it on the table.\n3. Then cut and squeeze.",
     example: "",
   },
@@ -184,6 +280,10 @@ export const HOW_TOS: FunCard[] = [
   },
   {
     title: "Tie shoelaces that stay tied",
+    question: "How does a strong bow sit on your shoe?",
+    right: "Flat, from side to side",
+    wrong1: "From toe to ankle",
+    wrong2: "Standing straight up",
     body: "1. Tie your shoes as usual and look at the bow.\n2. If it points from toe to ankle, it is the weak knot.\n3. Next time, wrap the lace around the loop in the opposite direction.",
     example: "A strong bow lies flat, from side to side.",
   },

@@ -5,21 +5,103 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@keyframes drift {
+/* Headings. Indian scripts have taller letters, so they get smaller type and more room between lines. */
+.h-xl {
+  font-size: clamp(2.8rem, min(5.7vw, 10.5vh), 5.6rem);
+  line-height: 0.97;
+  letter-spacing: -0.045em;
+}
+
+.h-lg {
+  font-size: clamp(2.3rem, 4.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.h-md {
+  font-size: clamp(1.8rem, 2.6vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+}
+
+.h-sm {
+  font-size: 1.45rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+[data-indic] .h-xl {
+  font-size: clamp(1.9rem, min(3.7vw, 6.6vh), 3.6rem);
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+[data-indic] .h-lg {
+  font-size: clamp(1.7rem, 2.9vw, 2.8rem);
+  line-height: 1.34;
+  letter-spacing: 0;
+}
+
+[data-indic] .h-md {
+  font-size: clamp(1.45rem, 1.9vw, 1.9rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+[data-indic] .h-sm {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+[data-indic] :is(p, li, dt, dd, button, label) {
+  line-height: 1.55;
+}
+
+/* A right answer sends dots flying across the screen. */
+@keyframes burst {
   from {
-    transform: translateY(-8px) rotate(-1deg);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
   }
   to {
-    transform: translateY(8px) rotate(1deg);
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3);
+    opacity: 0;
   }
 }
 
-.drift {
-  animation: drift 6s ease-in-out infinite alternate;
+.burst {
+  animation: burst 1.3s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
+/* Dots travel along the parts of the network that are lit. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.flow {
+  animation: flow 2.4s linear infinite;
+}
+
+/* The next idea to learn. */
+@keyframes breathe {
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+.breathe {
+  animation: breathe 2.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift {
+  .flow,
+  .breathe {
     animation: none;
   }
 }

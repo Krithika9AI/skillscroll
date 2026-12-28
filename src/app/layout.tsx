@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SkillScroll: scroll something worth knowing",
+  title: "SkillScroll: from your syllabus to today",
   description:
-    "Short learning cards in 11 languages. Type or say any skill, scroll, and listen. Built with Sarvam AI.",
+    "Say what you study and what you want to build. SkillScroll finds what is new and teaches you the part in between, in 11 languages. Built with Sarvam AI.",
 };
 
-export const viewport: Viewport = { themeColor: "#14103A" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
