@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     const text = String(data?.transcript ?? "")
       .trim()
       .replace(/[.।!?]+$/, "")
-      .slice(0, 100);
+      .slice(0, 200);
     return Response.json({ text });
   } catch (problem) {
     console.error(problem);

@@ -9,6 +9,7 @@ import { Ask, FOCUS, Icon, MAIN } from "./parts";
 import type { Mode } from "./themes";
 import { FOUNDATION, PARTS, TOPICS, type Topic } from "./topics";
 import type { Say } from "./words";
+import Extras from "./Extras";
 import Workspace from "./Workspace";
 
 type Shared = { say: Say; nameOf: (topic: Topic) => string };
@@ -201,6 +202,8 @@ export function HomeView({
           ))}
         </div>
       </div>
+
+      <Extras language={language} say={say} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 px-5 pb-16 pt-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)] lg:px-16 lg:pb-24 lg:pt-24">
         <div className="flex flex-col gap-5">

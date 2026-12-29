@@ -63,8 +63,11 @@ export function useSpeaker() {
   return { now, play, stop, problem };
 }
 
-// Records a few seconds and lets Saaras turn it into text.
-export function useMic(onText: (text: string) => void) {
+// Records someone speaking. Saaras hears short wishes, and Dictate writes down longer answers.
+export function useMic(
+  onText: (text: string) => void,
+  { address = "/api/listen", seconds = 8, extra = {} as Record<string, string> } = {},
+) {
   const recorder = useRef<MediaRecorder | null>(null);
   const [state, setState] = useState<"idle" | "listening" | "thinking">("idle");
   const [problem, setProblem] = useState("");
@@ -85,7 +88,7 @@ export function useMic(onText: (text: string) => void) {
     recorder.current = machine;
     const pieces: Blob[] = [];
     machine.ondataavailable = (event) => pieces.push(event.data);
-    const timer = setTimeout(() => machine.state === "recording" && machine.stop(), 8000);
+    const timer = setTimeout(() => machine.state === "recording" && machine.stop(), seconds * 1000);
     machine.onstop = async () => {
       clearTimeout(timer);
       stream.getTracks().forEach((track) => track.stop());
@@ -93,7 +96,8 @@ export function useMic(onText: (text: string) => void) {
       try {
         const form = new FormData();
         form.append("audio", new Blob(pieces, { type: machine.mimeType }), "speech");
-        const response = await fetch("/api/listen", { method: "POST", body: form });
+        Object.entries(extra).forEach(([name, value]) => form.append(name, value));
+        const response = await fetch(address, { method: "POST", body: form });
         const data = await response.json();
         if (!data.text) throw new Error("No words came back");
         onText(data.text);

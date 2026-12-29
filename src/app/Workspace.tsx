@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { FOCUS, MAIN, PLAIN } from "./parts";
+import { useMic } from "./hooks";
+import { FOCUS, Icon, MAIN, PLAIN } from "./parts";
 import { askCoach, getPractice, type Practice, type Task } from "./practice";
 import { runPython, sameOutput, warmUp } from "./python";
 import type { Say } from "./words";
@@ -67,7 +68,10 @@ export function Editor({
           autoComplete="off"
           wrap="off"
           className="block min-w-[32rem] flex-1 resize-none overflow-hidden whitespace-pre bg-transparent pr-4 outline-none"
-          style={{ height: Math.max(lines + 1, 7) * LINE, width: `${Math.max(...value.split("\n").map((line) => line.length)) + 3}ch` }}
+          style={{
+            height: Math.max(lines + 1, 7) * LINE,
+            width: `${Math.max(...value.split("\n").map((line) => line.length)) + 3}ch`,
+          }}
         />
       </div>
     </div>
@@ -78,6 +82,7 @@ type Outcome = { output: string; error: string; good: boolean; tip: string };
 
 function Exercise({
   kind,
+  idea,
   task,
   draft,
   language,
@@ -87,6 +92,7 @@ function Exercise({
   onGood,
 }: {
   kind: "code" | "write";
+  idea: string;
   task: Task;
   draft: string;
   language: string;
@@ -100,11 +106,21 @@ function Exercise({
   const [showHint, setShowHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const isCode = kind === "code";
+  const mic = useMic((words) => onDraft(`${draft.trim()} ${words}`.trim()), {
+    address: "/api/dictate",
+    seconds: 28,
+    extra: { language, idea },
+  });
 
   async function run() {
     if (busy) return;
     if (draft.includes("___")) {
-      setResult({ output: "", error: "", good: false, tip: "Write your answer where the ___ is, then run it." });
+      setResult({
+        output: "",
+        error: "",
+        good: false,
+        tip: "Write your answer where the ___ is, then run it.",
+      });
       return;
     }
     setBusy("running");
@@ -131,7 +147,7 @@ function Exercise({
     try {
       const { good, say: tip } = await askCoach({
         kind,
-        task: task.task,
+        task: isCode ? task.task : `${task.task} The idea is "${idea}".`,
         answer: draft,
         output: result ? `${result.output}\n${result.error}` : "",
         goal: task.goal,
@@ -154,25 +170,56 @@ function Exercise({
 
   const link = `min-h-11 rounded text-lg text-[var(--soft)] underline decoration-[var(--line)] underline-offset-[5px] hover:text-[var(--ink)] ${FOCUS}`;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-[1_0_auto] flex-col gap-4">
       <p className="text-xl leading-snug">{say(task.task)}</p>
       {isCode ? (
         <div className="flex min-h-[250px] flex-[3_1_0] flex-col">
           <Editor value={draft} onChange={onDraft} onRun={run} label={say("Write your Python code here")} />
         </div>
       ) : (
-        <textarea
-          value={draft}
-          onChange={(event) => onDraft(event.target.value)}
-          aria-label={say("Write your answer here")}
-          placeholder={say("Write your answer here")}
-          maxLength={3000}
-          className="min-h-[200px] flex-1 resize-none rounded border border-[var(--soft)] bg-transparent p-4 text-xl leading-normal outline-none placeholder:text-[var(--soft)] focus:border-[var(--accent)]"
-        />
+        <>
+          <button
+            type="button"
+            onClick={mic.toggle}
+            disabled={mic.state === "thinking"}
+            className={`${PLAIN} self-start ${mic.state === "listening" ? "animate-pulse border-[var(--accent)] text-[var(--accent)] motion-reduce:animate-none" : ""} disabled:opacity-60`}
+          >
+            <Icon name={mic.state === "listening" ? "stop" : "mic"} />
+            {mic.state === "listening"
+              ? say("Listening. Tap to stop")
+              : mic.state === "thinking"
+                ? say("Writing down what you said")
+                : say("Say it out loud")}
+          </button>
+          {mic.problem && (
+            <p role="alert" className="text-lg text-[var(--accent)]">
+              {say(mic.problem)}
+            </p>
+          )}
+          <textarea
+            value={draft}
+            onChange={(event) => onDraft(event.target.value)}
+            aria-label={say("Write your answer here")}
+            placeholder={say("Write your answer here")}
+            maxLength={3000}
+            className="min-h-[200px] flex-1 resize-none rounded border border-[var(--soft)] bg-transparent p-4 text-xl leading-normal outline-none placeholder:text-[var(--soft)] focus:border-[var(--accent)]"
+          />
+        </>
       )}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="button" onClick={isCode ? run : help} disabled={busy !== ""} className={`${MAIN} disabled:opacity-60`}>
-          {busy === "running" ? say("Running") : isCode ? say("Run") : busy ? say("Reading it") : say("Check my answer")}
+        <button
+          type="button"
+          onClick={isCode ? run : help}
+          disabled={busy !== ""}
+          className={`${MAIN} disabled:opacity-60`}
+        >
+          {busy === "running"
+            ? say("Running")
+            : isCode
+              ? say("Run")
+              : busy
+                ? say("Reading it")
+                : say("Check my answer")}
         </button>
         {!showHint && (
           <button type="button" onClick={() => setShowHint(true)} className={link}>
@@ -334,13 +381,30 @@ export default function Workspace({
       </div>
     );
 
-  const { tasks } = practice;
+  // Every idea ends with saying it back, in any language.
+  const tasks: Task[] = idea
+    ? [
+        ...practice.tasks,
+        {
+          title: "Say it back",
+          task: "Explain this idea in your own words, as if you were telling a friend. Speak or type, in any language.",
+          starter: "",
+          solution: line,
+          hint: "Start with what it does. Then give one small example.",
+        },
+      ]
+    : practice.tasks;
+  const sayingBack = Boolean(idea) && at === tasks.length - 1;
   const task = tasks[at];
-  const all = tasks.length > 1 && done.length === tasks.length;
+  const all = done.length === tasks.length;
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div className="flex min-h-full flex-col gap-4">
       {tasks.length > 1 && (
-        <div role="group" aria-label={say("Exercises")} className="flex flex-wrap gap-x-6 border-b border-[var(--line)]">
+        <div
+          role="group"
+          aria-label={say("Exercises")}
+          className="flex flex-wrap gap-x-6 border-b border-[var(--line)]"
+        >
           {tasks.map((item, i) => (
             <button
               key={item.title}
@@ -357,7 +421,8 @@ export default function Workspace({
       )}
       <Exercise
         key={at}
-        kind={practice.kind}
+        kind={sayingBack ? "write" : practice.kind}
+        idea={title}
         task={task}
         draft={drafts[at] ?? task.starter}
         language={language}
@@ -374,11 +439,22 @@ export default function Workspace({
           if (done.includes(at)) return;
           const next = [...done, at];
           setDone(next);
-          if (next.length === tasks.length) onDone?.();
+          // The idea is learned when the exercises are done, or when they can explain it.
+          const exercises = next.filter((i) => i < practice.tasks.length).length;
+          if (
+            sayingBack
+              ? !done.length || exercises < practice.tasks.length
+              : exercises === practice.tasks.length
+          )
+            onDone?.();
         }}
       />
       {tasks.length > 1 && done.includes(at) && !all && (
-        <button type="button" onClick={() => setAt((at + 1) % tasks.length)} className={`${PLAIN} self-start`}>
+        <button
+          type="button"
+          onClick={() => setAt((at + 1) % tasks.length)}
+          className={`${PLAIN} self-start`}
+        >
           {say("Next exercise")}
         </button>
       )}

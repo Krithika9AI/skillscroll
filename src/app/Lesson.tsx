@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { type Card, type Step } from "./cards";
 import { FOCUS, Icon, LessonCard, MAIN, PLAIN, QuizCard } from "./parts";
 import type { Idea } from "./topics";
+import Tutor from "./Tutor";
 import type { Say } from "./words";
 import Workspace from "./Workspace";
 
@@ -100,6 +101,7 @@ export default function Lesson({
             <h1 ref={heading} tabIndex={-1} className="h-lg mb-5 text-balance outline-none">
               {name}
             </h1>
+            {idea && <Tutor idea={idea.title} topic={topic} language={language} say={say} />}
             {problem && (
               <p role="status" className="mb-4 text-lg text-[var(--accent)]">
                 {say(problem)}
