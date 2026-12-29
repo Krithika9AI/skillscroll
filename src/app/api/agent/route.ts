@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   const address = `https://apps.sarvam.ai/api/app-runtime/orgs/${place[0]}/workspaces/${place[1]}/apps/${place[2]}/url?interaction_type=call`;
   try {
     const response = await fetch(address, {
-      headers: { "X-API-Key": process.env.SARVAM_API_KEY ?? "" },
+      headers: { "X-API-Key": process.env.SARVAM_AGENT_KEY ?? process.env.SARVAM_API_KEY ?? "" },
       signal: AbortSignal.timeout(15000),
       cache: "no-store",
     });

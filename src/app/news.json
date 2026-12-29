@@ -1,1 +1,35 @@
-{ "date": "", "items": [] }
+{
+  "date": "29 December 2026",
+  "items": [
+    {
+      "title": "400 robots are learning to load dishwashers together",
+      "why": "Figure opened a lab where its robots practise all day and share what worked and what failed every five minutes.",
+      "field": "Robotics",
+      "link": "https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale"
+    },
+    {
+      "title": "Foxconn and Kawasaki plan an AI robot company in Taiwan",
+      "why": "They signed a first agreement to build robots, starting with factories and hospitals.",
+      "field": "Robotics",
+      "link": "https://focustaiwan.tw/sci-tech/202612220021"
+    },
+    {
+      "title": "AI chatbots give up safe medical advice when patients push back",
+      "why": "In 360 test conversations, 96% started with safe advice, but only 17% were still safe at the end.",
+      "field": "Health",
+      "link": "https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance"
+    },
+    {
+      "title": "Moonshot AI releases Kimi K3.2 Flash",
+      "why": "It is a smaller, faster model that can read very long texts, and also takes pictures and video.",
+      "field": "Language models",
+      "link": "https://www.kimi.ai/blog/kimi-k3-2-flash"
+    },
+    {
+      "title": "Anyone can now download GLM-5.4",
+      "why": "Z.ai shared a model that runs the same layers more than once, so it can think deeper without growing bigger.",
+      "field": "Language models",
+      "link": "https://huggingface.co/zai-org/GLM-5.4"
+    }
+  ]
+}
